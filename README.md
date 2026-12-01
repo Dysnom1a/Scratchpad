@@ -4,10 +4,11 @@ Ultra-minimalist, single-screen Android Markdown scratchpad built with Jetpack C
 
 ## Features
 - **Single-Screen Bottom-Up Layout**: Auto-focuses and opens the soft keyboard on launch; text grows upward from above the IME and scrolls smoothly once reaching the top safe area.
-- **IME-Safe Inline Markdown**: Live Base16 Tomorrow Night highlighting (`OffsetMapping.Identity`, zero symbol hiding) for `#`/`##`/`###` headings, `- [ ]`/`- [x]` tasks, `-`/`*` lists, `**bold**`, `~~strikethrough~~`, and `` `inline code` ``.
+- **Top-Left Base16 Theme Switcher**: Canvas-drawn theme button with a zero-Material Compose `Popup` offering 4 built-in presets (**Everforest Dark**, **Everforest Light**, **Gruvbox Material Dark**, **Catppuccin Light**). Persists across launches, dynamically updates light/dark system bar icons, and syncs with the home screen widget.
+- **IME-Safe Inline Markdown**: Live Base16 highlighting (`OffsetMapping.Identity`, zero symbol hiding) for `#`/`##`/`###` headings, `- [ ]`/`- [x]` tasks, `-`/`*` lists, `**bold**`, `~~strikethrough~~`, and `` `inline code` ``.
 - **3-Second Hold-to-Clear**: Canvas-drawn top-right trash button with red circular progress arc (`base08`), `LongPress` haptic confirmation, immediate disk wipe, and widget refresh.
 - **Right-Side Micro-Toolbar**: 4 compact buttons (`[ ]`, `#`, `-`, `→`) anchored above the keyboard with accurate cursor/selection preservation.
-- **Native RemoteViews Home Screen Widget**: Scrollable Markdown preview with one-tap task checkbox toggling directly from the launcher and bidirectional sync with `MainActivity`.
+- **Native RemoteViews Home Screen Widget**: Scrollable Markdown preview styled with the active Base16 theme, one-tap task checkbox toggling directly from the launcher, and bidirectional sync with `MainActivity`.
 
 ## Build & Verify
 1. Open the project in **Android Studio** (AGP 8.7.3, Gradle 8.9, JDK 17, Android SDK 35), or generate the Gradle Wrapper locally via `gradle wrapper`.

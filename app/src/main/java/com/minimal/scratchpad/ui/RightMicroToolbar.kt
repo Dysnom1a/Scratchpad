@@ -27,10 +27,11 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Right-side 4-button vertical micro-toolbar anchored above the IME.
- * Zero Material dependencies; uses BasicText glyphs inside Base16 base01 pills.
+ * Zero Material dependencies; adapts dynamically to the active [Base16Theme].
  */
 @Composable
 fun RightMicroToolbar(
+    theme: Base16Theme,
     onToggleTask: () -> Unit,
     onCycleHeading: () -> Unit,
     onToggleList: () -> Unit,
@@ -43,21 +44,25 @@ fun RightMicroToolbar(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         ToolbarPill(
+            theme = theme,
             glyph = "[ ]",
             description = "Toggle task checkbox",
             onClick = onToggleTask
         )
         ToolbarPill(
+            theme = theme,
             glyph = "#",
             description = "Cycle heading level",
             onClick = onCycleHeading
         )
         ToolbarPill(
+            theme = theme,
             glyph = "-",
             description = "Toggle unordered list",
             onClick = onToggleList
         )
         ToolbarPill(
+            theme = theme,
             glyph = "→",
             description = "Indent line",
             onClick = onIndent
@@ -67,6 +72,7 @@ fun RightMicroToolbar(
 
 @Composable
 private fun ToolbarPill(
+    theme: Base16Theme,
     glyph: String,
     description: String,
     onClick: () -> Unit
@@ -77,7 +83,7 @@ private fun ToolbarPill(
         modifier = Modifier
             .size(40.dp)
             .clip(shape)
-            .background(Base16Palette.base01, shape)
+            .background(theme.base01, shape)
             .semantics {
                 contentDescription = description
                 role = Role.Button
@@ -91,7 +97,7 @@ private fun ToolbarPill(
         BasicText(
             text = glyph,
             style = TextStyle(
-                color = Base16Palette.base05,
+                color = theme.base05,
                 fontSize = if (glyph.length > 1) 12.sp else 16.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = FontFamily.Monospace

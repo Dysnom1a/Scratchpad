@@ -11,9 +11,13 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Real-time inline Markdown highlighter using OffsetMapping.Identity.
- * Never hides or inserts characters, ensuring zero cursor drift or duplication with CJK/Pinyin IMEs.
+ * Dynamically adapts to the active [Base16Theme] without hiding any characters.
  */
-class MarkdownVisualTransformation : VisualTransformation {
+class MarkdownVisualTransformation(
+    private val theme: Base16Theme
+) : VisualTransformation {
+
+    private val mutedStyle = SpanStyle(color = theme.base03)
 
     override fun filter(text: AnnotatedString): TransformedText {
         val raw = text.text
@@ -51,7 +55,7 @@ class MarkdownVisualTransformation : VisualTransformation {
             }
             builder.addStyle(
                 SpanStyle(
-                    color = Base16Palette.base03,
+                    color = theme.base03,
                     fontSize = headingSize,
                     fontWeight = FontWeight.Bold
                 ),
@@ -61,7 +65,7 @@ class MarkdownVisualTransformation : VisualTransformation {
             if (contentStart < contentEnd) {
                 builder.addStyle(
                     SpanStyle(
-                        color = Base16Palette.base0D,
+                        color = theme.base0D,
                         fontSize = headingSize,
                         fontWeight = FontWeight.Bold
                     ),
@@ -80,19 +84,19 @@ class MarkdownVisualTransformation : VisualTransformation {
             val bodyStart = match.groups[4]!!.range.first
 
             builder.addStyle(
-                MUTED_STYLE,
+                mutedStyle,
                 lineStart + bullet.range.first,
                 lineStart + bullet.range.last + 1
             )
             builder.addStyle(
-                SpanStyle(color = Base16Palette.base0B, fontWeight = FontWeight.Bold),
+                SpanStyle(color = theme.base0B, fontWeight = FontWeight.Bold),
                 lineStart + checkbox.range.first,
                 lineStart + checkbox.range.last + 1
             )
             if (bodyStart < line.length) {
                 builder.addStyle(
                     SpanStyle(
-                        color = Base16Palette.base03,
+                        color = theme.base03,
                         textDecoration = TextDecoration.LineThrough
                     ),
                     lineStart + bodyStart,
@@ -109,12 +113,12 @@ class MarkdownVisualTransformation : VisualTransformation {
             val bodyStart = match.groups[4]!!.range.first
 
             builder.addStyle(
-                MUTED_STYLE,
+                mutedStyle,
                 lineStart + bullet.range.first,
                 lineStart + bullet.range.last + 1
             )
             builder.addStyle(
-                SpanStyle(color = Base16Palette.base0D, fontWeight = FontWeight.Bold),
+                SpanStyle(color = theme.base0D, fontWeight = FontWeight.Bold),
                 lineStart + checkbox.range.first,
                 lineStart + checkbox.range.last + 1
             )
@@ -129,7 +133,7 @@ class MarkdownVisualTransformation : VisualTransformation {
             val marker = match.groups[2]!!
             val bodyStart = match.groups[4]!!.range.first
             builder.addStyle(
-                MUTED_STYLE,
+                mutedStyle,
                 lineStart + marker.range.first,
                 lineStart + marker.range.last + 1
             )
@@ -157,15 +161,15 @@ class MarkdownVisualTransformation : VisualTransformation {
             codeRanges.add(fullRange)
             val openTick = fullRange.first
             val closeTick = fullRange.last
-            builder.addStyle(MUTED_STYLE, lineStart + openTick, lineStart + openTick + 1)
+            builder.addStyle(mutedStyle, lineStart + openTick, lineStart + openTick + 1)
             if (openTick + 1 < closeTick) {
                 builder.addStyle(
-                    SpanStyle(background = Base16Palette.base01),
+                    SpanStyle(background = theme.base01),
                     lineStart + openTick + 1,
                     lineStart + closeTick
                 )
             }
-            builder.addStyle(MUTED_STYLE, lineStart + closeTick, lineStart + closeTick + 1)
+            builder.addStyle(mutedStyle, lineStart + closeTick, lineStart + closeTick + 1)
         }
 
         // Inline bold: **text**
@@ -173,13 +177,13 @@ class MarkdownVisualTransformation : VisualTransformation {
             if (overlapsAny(match.range, codeRanges)) return@forEach
             val start = match.range.first
             val endExclusive = match.range.last + 1
-            builder.addStyle(MUTED_STYLE, lineStart + start, lineStart + start + 2)
+            builder.addStyle(mutedStyle, lineStart + start, lineStart + start + 2)
             builder.addStyle(
                 SpanStyle(fontWeight = FontWeight.Bold),
                 lineStart + start + 2,
                 lineStart + endExclusive - 2
             )
-            builder.addStyle(MUTED_STYLE, lineStart + endExclusive - 2, lineStart + endExclusive)
+            builder.addStyle(mutedStyle, lineStart + endExclusive - 2, lineStart + endExclusive)
         }
 
         // Strikethrough: ~~text~~
@@ -187,16 +191,16 @@ class MarkdownVisualTransformation : VisualTransformation {
             if (overlapsAny(match.range, codeRanges)) return@forEach
             val start = match.range.first
             val endExclusive = match.range.last + 1
-            builder.addStyle(MUTED_STYLE, lineStart + start, lineStart + start + 2)
+            builder.addStyle(mutedStyle, lineStart + start, lineStart + start + 2)
             builder.addStyle(
                 SpanStyle(
-                    color = Base16Palette.base03,
+                    color = theme.base03,
                     textDecoration = TextDecoration.LineThrough
                 ),
                 lineStart + start + 2,
                 lineStart + endExclusive - 2
             )
-            builder.addStyle(MUTED_STYLE, lineStart + endExclusive - 2, lineStart + endExclusive)
+            builder.addStyle(mutedStyle, lineStart + endExclusive - 2, lineStart + endExclusive)
         }
     }
 
@@ -208,8 +212,6 @@ class MarkdownVisualTransformation : VisualTransformation {
     }
 
     companion object {
-        private val MUTED_STYLE = SpanStyle(color = Base16Palette.base03)
-
         private val HEADING_REGEX = Regex("""^(#{1,3})(\s+)(.*)$""")
         private val UNCHECKED_TASK_REGEX = Regex("""^(\s*)(-\s+)(\[ \])(.*)$""")
         private val CHECKED_TASK_REGEX = Regex("""^(\s*)(-\s+)(\[[xX]\])(.*)$""")

@@ -35,20 +35,23 @@ import kotlinx.coroutines.delay
 private const val AUTOSAVE_DEBOUNCE_MS = 300L
 
 /**
- * Single-screen bottom-up Markdown scratchpad.
- * Text grows upward from above the keyboard; scrolls smoothly once reaching the top safe area.
+ * Single-screen bottom-up Markdown scratchpad with top-left theme selector
+ * and top-right 3-second hold-to-clear button.
  */
 @Composable
 fun ScratchpadScreen(
     textValue: TextFieldValue,
+    themePreset: ThemePreset,
+    onSelectTheme: (ThemePreset) -> Unit,
     onTextValueChange: (TextFieldValue) -> Unit,
     onDebouncedSave: suspend (String) -> Unit,
     onImmediateClear: () -> Unit
 ) {
+    val theme = themePreset.theme
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
-    val visualTransformation = remember { MarkdownVisualTransformation() }
+    val visualTransformation = remember(theme) { MarkdownVisualTransformation(theme) }
     val emptySpaceInteraction = remember { MutableInteractionSource() }
 
     // Auto-focus editor and show soft keyboard on launch
@@ -66,7 +69,7 @@ fun ScratchpadScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Base16Palette.base00)
+            .background(theme.base00)
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
             .clickable(
                 interactionSource = emptySpaceInteraction,
@@ -92,18 +95,29 @@ fun ScratchpadScreen(
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
                 textStyle = TextStyle(
-                    color = Base16Palette.base05,
+                    color = theme.base05,
                     fontSize = 15.sp,
                     lineHeight = 23.sp,
                     fontFamily = FontFamily.Monospace
                 ),
-                cursorBrush = SolidColor(Base16Palette.base05),
+                cursorBrush = SolidColor(theme.base05),
                 visualTransformation = visualTransformation
             )
         }
 
+        // Top-left Base16 theme preset button (4 presets popup)
+        ThemeSelectorButton(
+            currentPreset = themePreset,
+            onSelectPreset = onSelectTheme,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(12.dp)
+        )
+
         // Top-right 3-second hold-to-clear trash button
         HoldToClearButton(
+            theme = theme,
             onClear = {
                 onTextValueChange(TextFieldValue(""))
                 onImmediateClear()
@@ -116,6 +130,7 @@ fun ScratchpadScreen(
 
         // Right-side 4-button micro-toolbar floating above the keyboard
         RightMicroToolbar(
+            theme = theme,
             onToggleTask = {
                 onTextValueChange(MarkdownActions.toggleTask(textValue))
                 focusRequester.requestFocus()

@@ -12,11 +12,12 @@ import android.widget.RemoteViews
 import com.minimal.scratchpad.MainActivity
 import com.minimal.scratchpad.R
 import com.minimal.scratchpad.data.ScratchpadRepository
+import com.minimal.scratchpad.ui.ThemePreset
 
 /**
  * Native XML RemoteViews home screen widget.
- * Supports scrolling lines, direct task toggling without opening the app,
- * and tapping empty space or non-task lines to open MainActivity.
+ * Syncs with the active Base16 theme preset, supports scrolling lines, direct task toggling
+ * without opening the app, and tapping empty space or non-task lines to open MainActivity.
  */
 class ScratchpadWidgetProvider : AppWidgetProvider() {
 
@@ -89,7 +90,17 @@ class ScratchpadWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
+            val preset = ScratchpadRepository(context).loadThemePreset()
             val views = RemoteViews(context.packageName, R.layout.widget_scratchpad)
+
+            val backgroundRes = when (preset) {
+                ThemePreset.EVERFOREST_DARK -> R.drawable.widget_bg_everforest_dark
+                ThemePreset.EVERFOREST_LIGHT -> R.drawable.widget_bg_everforest_light
+                ThemePreset.GRUVBOX_MATERIAL_DARK -> R.drawable.widget_bg_gruvbox_dark
+                ThemePreset.CATPPUCCIN_LIGHT -> R.drawable.widget_bg_catppuccin_light
+            }
+            views.setInt(R.id.widget_root, "setBackgroundResource", backgroundRes)
+            views.setTextColor(R.id.widget_empty_view, preset.theme.base03Int)
 
             // RemoteViewsService adapter for scrollable lines
             val serviceIntent = Intent(context, ScratchpadWidgetService::class.java).apply {

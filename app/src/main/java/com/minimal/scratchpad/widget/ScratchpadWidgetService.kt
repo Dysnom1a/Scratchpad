@@ -12,10 +12,12 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.minimal.scratchpad.R
 import com.minimal.scratchpad.data.ScratchpadRepository
-import com.minimal.scratchpad.ui.Base16Palette
+import com.minimal.scratchpad.ui.Base16Theme
+import com.minimal.scratchpad.ui.ThemePreset
 
 /**
- * RemoteViewsService providing scrollable, lightweight Markdown-styled lines for the widget.
+ * RemoteViewsService providing scrollable, lightweight Markdown-styled lines
+ * colored with the currently selected Base16 theme preset.
  */
 class ScratchpadWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
@@ -35,6 +37,7 @@ private class ScratchpadRemoteViewsFactory(
 
     private val repository = ScratchpadRepository(context)
     private var items: List<WidgetLineItem> = emptyList()
+    private var activeTheme: Base16Theme = ThemePreset.DEFAULT.theme
 
     override fun onCreate() {
         reloadItems()
@@ -54,7 +57,7 @@ private class ScratchpadRemoteViewsFactory(
         val views = RemoteViews(context.packageName, R.layout.widget_line_item)
         val item = items.getOrNull(position) ?: return views
 
-        views.setTextViewText(R.id.widget_line_text, formatLine(item.rawText))
+        views.setTextViewText(R.id.widget_line_text, formatLine(item.rawText, activeTheme))
 
         val fillInIntent = Intent().apply {
             putExtra(ScratchpadWidgetProvider.EXTRA_IS_TASK, item.isTask)
@@ -75,6 +78,7 @@ private class ScratchpadRemoteViewsFactory(
     override fun hasStableIds(): Boolean = true
 
     private fun reloadItems() {
+        activeTheme = repository.loadThemePreset().theme
         val raw = repository.loadSync()
         if (raw.isBlank()) {
             items = emptyList()
@@ -92,13 +96,13 @@ private class ScratchpadRemoteViewsFactory(
             }
     }
 
-    private fun formatLine(line: String): CharSequence {
+    private fun formatLine(line: String, theme: Base16Theme): CharSequence {
         // Heading: # , ## , ###
         HEADING_REGEX.matchEntire(line)?.let { match ->
             val headingText = match.groupValues[2]
             return SpannableString(headingText).apply {
                 setSpan(
-                    ForegroundColorSpan(Base16Palette.BASE0D_INT),
+                    ForegroundColorSpan(theme.base0DInt),
                     0,
                     length,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -120,14 +124,14 @@ private class ScratchpadRemoteViewsFactory(
             val boxStart = indent.length
             return SpannableString(display).apply {
                 setSpan(
-                    ForegroundColorSpan(Base16Palette.BASE0D_INT),
+                    ForegroundColorSpan(theme.base0DInt),
                     boxStart,
                     boxStart + 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 if (boxStart + 1 < length) {
                     setSpan(
-                        ForegroundColorSpan(Base16Palette.BASE05_INT),
+                        ForegroundColorSpan(theme.base05Int),
                         boxStart + 1,
                         length,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -144,14 +148,14 @@ private class ScratchpadRemoteViewsFactory(
             val boxStart = indent.length
             return SpannableString(display).apply {
                 setSpan(
-                    ForegroundColorSpan(Base16Palette.BASE0B_INT),
+                    ForegroundColorSpan(theme.base0BInt),
                     boxStart,
                     boxStart + 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 if (boxStart + 2 < length) {
                     setSpan(
-                        ForegroundColorSpan(Base16Palette.BASE03_INT),
+                        ForegroundColorSpan(theme.base03Int),
                         boxStart + 2,
                         length,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -174,14 +178,14 @@ private class ScratchpadRemoteViewsFactory(
             val bulletStart = indent.length
             return SpannableString(display).apply {
                 setSpan(
-                    ForegroundColorSpan(Base16Palette.BASE03_INT),
+                    ForegroundColorSpan(theme.base03Int),
                     bulletStart,
                     bulletStart + 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 if (bulletStart + 1 < length) {
                     setSpan(
-                        ForegroundColorSpan(Base16Palette.BASE05_INT),
+                        ForegroundColorSpan(theme.base05Int),
                         bulletStart + 1,
                         length,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -193,7 +197,7 @@ private class ScratchpadRemoteViewsFactory(
         // Plain body line
         return SpannableString(line).apply {
             setSpan(
-                ForegroundColorSpan(Base16Palette.BASE05_INT),
+                ForegroundColorSpan(theme.base05Int),
                 0,
                 length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE

@@ -43,6 +43,7 @@ private const val CANCEL_RESET_MS = 150
  */
 @Composable
 fun HoldToClearButton(
+    theme: Base16Theme,
     onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -104,9 +105,9 @@ fun HoldToClearButton(
             val ringStroke = 2.5.dp.toPx()
             val currentProgress = progress.value
             val iconColor = if (isHolding || currentProgress > 0f) {
-                Base16Palette.base08
+                theme.base08
             } else {
-                Base16Palette.base03
+                theme.base03
             }
 
             // Circular progress track & active red arc (base08)
@@ -114,7 +115,7 @@ fun HoldToClearButton(
                 val inset = ringStroke / 2f
                 val arcSize = Size(size.width - ringStroke, size.height - ringStroke)
                 drawArc(
-                    color = Base16Palette.base01,
+                    color = theme.base01,
                     startAngle = 0f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -123,7 +124,7 @@ fun HoldToClearButton(
                     style = Stroke(width = ringStroke)
                 )
                 drawArc(
-                    color = Base16Palette.base08,
+                    color = theme.base08,
                     startAngle = -90f,
                     sweepAngle = 360f * currentProgress,
                     useCenter = false,

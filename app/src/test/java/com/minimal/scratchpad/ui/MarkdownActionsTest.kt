@@ -2,7 +2,9 @@ package com.minimal.scratchpad.ui
 
 import com.minimal.scratchpad.data.ScratchpadRepository
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkdownActionsTest {
@@ -71,5 +73,19 @@ class MarkdownActionsTest {
         assertEquals("- [ ] Ship app", ScratchpadRepository.toggleTaskLineText("- [x] Ship app"))
         assertEquals("  - [ ] Nested", ScratchpadRepository.toggleTaskLineText("  - [X] Nested"))
         assertNull(ScratchpadRepository.toggleTaskLineText("Regular line"))
+    }
+
+    @Test
+    fun themePresets_resolveAllFourPresetsAndFallback() {
+        assertEquals(4, ThemePreset.entries.size)
+        assertEquals(ThemePreset.EVERFOREST_DARK, ThemePreset.fromId("everforest_dark"))
+        assertEquals(ThemePreset.EVERFOREST_LIGHT, ThemePreset.fromId("everforest_light"))
+        assertEquals(ThemePreset.GRUVBOX_MATERIAL_DARK, ThemePreset.fromId("gruvbox_material_dark"))
+        assertEquals(ThemePreset.CATPPUCCIN_LIGHT, ThemePreset.fromId("catppuccin_light"))
+        assertEquals(ThemePreset.DEFAULT, ThemePreset.fromId("unknown"))
+        assertTrue(ThemePreset.EVERFOREST_DARK.theme.isDark)
+        assertFalse(ThemePreset.EVERFOREST_LIGHT.theme.isDark)
+        assertTrue(ThemePreset.GRUVBOX_MATERIAL_DARK.theme.isDark)
+        assertFalse(ThemePreset.CATPPUCCIN_LIGHT.theme.isDark)
     }
 }

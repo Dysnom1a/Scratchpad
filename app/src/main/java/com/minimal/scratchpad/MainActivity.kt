@@ -13,27 +13,27 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.minimal.scratchpad.data.ScratchpadRepository
 import com.minimal.scratchpad.ui.ScratchpadScreen
+import com.minimal.scratchpad.ui.ThemePreset
 import com.minimal.scratchpad.widget.ScratchpadWidgetProvider
 
 /**
- * Single-screen Edge-to-Edge host activity with synchronous lifecycle flush
- * and bidirectional sync with the home screen widget.
+ * Single-screen Edge-to-Edge host activity with synchronous lifecycle flush,
+ * dynamic light/dark system bar adaptation, and bidirectional sync with the home screen widget.
  */
 class MainActivity : ComponentActivity() {
 
     private lateinit var repository: ScratchpadRepository
     private var textValue by mutableStateOf(TextFieldValue(""))
+    private var themePreset by mutableStateOf(ThemePreset.DEFAULT)
     private var lastPersistedText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
-
         repository = ScratchpadRepository(applicationContext)
+        themePreset = repository.loadThemePreset()
+        applyEdgeToEdgeForTheme(themePreset)
+
         val initialText = repository.loadSync()
         lastPersistedText = initialText
         textValue = TextFieldValue(
@@ -44,6 +44,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             ScratchpadScreen(
                 textValue = textValue,
+                themePreset = themePreset,
+                onSelectTheme = { selected ->
+                    themePreset = selected
+                    applyEdgeToEdgeForTheme(selected)
+                    repository.saveThemePreset(selected)
+                    ScratchpadWidgetProvider.requestUpdate(applicationContext)
+                },
                 onTextValueChange = { updated -> textValue = updated },
                 onDebouncedSave = { currentText ->
                     if (currentText != lastPersistedText) {
@@ -83,6 +90,18 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         flushSync()
+    }
+
+    private fun applyEdgeToEdgeForTheme(preset: ThemePreset) {
+        val style = if (preset.theme.isDark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(
+            statusBarStyle = style,
+            navigationBarStyle = style
+        )
     }
 
     private fun flushSync() {

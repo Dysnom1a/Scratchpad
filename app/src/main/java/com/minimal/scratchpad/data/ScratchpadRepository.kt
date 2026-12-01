@@ -1,17 +1,20 @@
 package com.minimal.scratchpad.data
 
 import android.content.Context
+import com.minimal.scratchpad.ui.ThemePreset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Lightweight plain-text persistence for scratchpad.md in context.filesDir.
+ * Lightweight plain-text persistence for scratchpad.md and selected Base16 theme preset.
  * Synchronized across UI auto-save, lifecycle flush, and home screen widget toggles.
  */
 class ScratchpadRepository(context: Context) {
 
-    private val file: File = File(context.applicationContext.filesDir, FILE_NAME)
+    private val appContext = context.applicationContext
+    private val file: File = File(appContext.filesDir, FILE_NAME)
+    private val themeFile: File = File(appContext.filesDir, THEME_FILE_NAME)
 
     suspend fun load(): String = withContext(Dispatchers.IO) {
         loadSync()
@@ -38,6 +41,19 @@ class ScratchpadRepository(context: Context) {
         }
     }
 
+    fun loadThemePreset(): ThemePreset = synchronized(THEME_LOCK) {
+        if (!themeFile.exists()) return@synchronized ThemePreset.DEFAULT
+        val savedId = runCatching { themeFile.readText(Charsets.UTF_8).trim() }.getOrNull()
+        ThemePreset.fromId(savedId)
+    }
+
+    fun saveThemePreset(preset: ThemePreset) = synchronized(THEME_LOCK) {
+        runCatching {
+            themeFile.parentFile?.mkdirs()
+            themeFile.writeText(preset.theme.id, Charsets.UTF_8)
+        }
+    }
+
     /**
      * Toggles a Markdown task checkbox (`- [ ] ` <-> `- [x] `) at [lineIndex] and persists immediately.
      * Returns true if the line was a task and toggled.
@@ -57,7 +73,9 @@ class ScratchpadRepository(context: Context) {
 
     companion object {
         const val FILE_NAME = "scratchpad.md"
+        const val THEME_FILE_NAME = "theme_preset.txt"
         private val FILE_LOCK = Any()
+        private val THEME_LOCK = Any()
 
         private val UNCHECKED_TASK_REGEX = Regex("""^(\s*-\s+)\[ \](.*)$""")
         private val CHECKED_TASK_REGEX = Regex("""^(\s*-\s+)\[[xX]\](.*)$""")
