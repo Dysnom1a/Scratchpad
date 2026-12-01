@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_line_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:fontFamily="monospace"
+    android:lineSpacingMultiplier="1.15"
+    android:maxLines="2"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp"
+    android:textColor="#FFC5C8C6"
+    android:textSize="13sp" />

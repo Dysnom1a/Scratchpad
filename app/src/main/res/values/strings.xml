@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scratchpad</string>
+    <string name="widget_description">Minimalist Markdown scratchpad with interactive checklist</string>
+    <string name="widget_empty_hint">Tap to write…</string>
+</resources>
